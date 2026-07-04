@@ -1,0 +1,47 @@
+# Scenario spec — <scenario_name>
+#
+# Project-specific: duplicate this file to
+# <project>/scenarios/<scenario_name>.yaml. Not part of the skill itself —
+# one instance per test scenario, filled in by gazebo-create-scenario and
+# later extended by gazebo-test-robot-behavior.
+
+scenario: <scenario_name>
+world: worlds/<scenario_name>.sdf
+launch: launch/<scenario_name>.launch.py
+
+robot:
+  model: turtlebot3_waffle
+  spawn:
+    xyz: [0.0, 0.0, 0.05]
+    rpy: [0.0, 0.0, 0.0]
+  settle_time_s: 2.0   # time to let physics settle before trusting pose
+
+predictions:
+  # Filled in by gazebo-create-scenario, before any controller behavior is
+  # tested against this scenario (predictions-before-code — see
+  # gazebo-create-scenario.md, "Core principle").
+  spawn_pose:
+    xyz: [0.0, 0.0, 0.05]
+    yaw: 0.0
+    tolerance: {position: 0.02, yaw: 0.03}
+  sensors:
+    - topic: /scan
+      angle_deg: 0
+      expected_m: 2.0        # e.g. derived from a wall placed 2m ahead
+      tolerance_m: 0.1
+
+  # Left empty by gazebo-create-scenario — populated per-test by whoever
+  # writes the specific behavior test (gazebo-test-robot-behavior.md, Step
+  # 1), since it depends on the stimulus being applied, not just the static
+  # world. Do not invent numbers the geometry above doesn't actually support.
+  behavior:
+    - name: <test_name>
+      stimulus:
+        tool: gazebo_publish_twist
+        linear_x: 0.5
+        angular_z: 0.0
+        duration_s: 4.0
+      expect:
+        final_pose: {x: 2.0, y: 0.0, yaw: 0.0}
+        tolerance: {position: 0.2, yaw: 0.05}
+        max_lateral_drift: 0.12
